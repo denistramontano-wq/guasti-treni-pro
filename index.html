@@ -100,6 +100,12 @@ button,input,select,textarea{font-family:inherit}
 .hm-sez{font-size:var(--fs-xl);font-weight:700;line-height:1.2;margin:32px 0 16px}
 .hm-sx > .hm-sez:first-child,.hm-dx > .hm-sez:first-child{margin-top:0}
 .hm-dx{margin-top:32px}
+/* guasti di oggi in Home */
+.hm-sez .hm-n{margin-left:8px;display:inline-block;min-width:32px;padding:0 8px;border-radius:16px;background:var(--red);color:#fff;font-size:var(--fs-s);line-height:28px;text-align:center;vertical-align:middle}
+.hm-sez .hm-n:empty{display:none}
+.hm-oggi .guasto-card:last-child{margin-bottom:0}
+.hm-vuoto{display:flex;align-items:center;gap:8px;padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--border);color:var(--text2);font-size:var(--fs-s)}
+.hm-vuoto .ic{color:var(--green-fg)}
 .hm .h-cloud{margin:16px 0 0}
 .att{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .tile{min-height:136px;border:none;border-radius:16px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:16px;text-align:left;color:#fff;cursor:pointer}
@@ -342,10 +348,31 @@ div.set-row{cursor:default}
 .cl-agg{display:flex;gap:8px;margin-bottom:8px}
 .cl-agg input{flex:1;min-width:0;min-height:48px;border-radius:12px;border:1.5px dashed var(--border2);background:none;color:var(--text);padding:0 16px;font-size:var(--fs-m)}
 .cl-agg button{min-height:48px;padding:0 16px;border-radius:12px;border:none;background:var(--purple);color:#fff;font-size:var(--fs-s);font-weight:700;display:flex;align-items:center;gap:8px;cursor:pointer}
-.dash-stato{background:var(--surface2);border-radius:12px;padding:16px;font-size:var(--fs-s);line-height:1.5;color:var(--text2);margin-bottom:8px}
-.dash-stato b{color:var(--text);font-weight:700}
+/* elenco controlli: ricerca, materiali, controlli eseguiti per giorno */
+.ct-cerca{margin-bottom:16px}
+.ct-n{margin-left:8px;font-weight:400;font-size:var(--fs-xs);opacity:.8}
+.ct-pan{display:none}
+.ct-pan.on{display:block}
+.ct-sez-pc{display:none}
+.ct-aperti{margin-bottom:16px}
+.ct-mats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ct-mat{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:88px;padding:8px 16px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);text-align:left;cursor:pointer}
+.ct-mat:active{background:var(--surface2)}
+.ct-mat b{font-size:var(--fs-l);font-weight:700;line-height:1.2}
+.ct-mat .vett{font-size:var(--fs-xs);color:var(--text2);line-height:1.4}
+.ct-st{display:inline-flex;align-items:center;gap:4px;margin-top:auto;font-size:var(--fs-xs);font-weight:700;color:var(--text2)}
+.ct-st.oggi{color:var(--green-fg)}
+.ct-st.corso{color:var(--orange)}
+.ct-st.mai{font-weight:400;color:var(--text3)}
 @media (min-width:900px){
   .ct-colonne{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));column-gap:24px;align-items:start}
+  /* PC: materiali e controlli eseguiti affiancati, senza schede */
+  .ct-sezioni{display:none}
+  .ct-due{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:40px;align-items:start}
+  .ct-pan{display:block}
+  .ct-sez-pc{display:flex;margin-top:0}
+  .ct-aperti{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:8px}
+  .ct-aperti .ct-riga{margin-bottom:0}
   .ct-colonne .ct-sez{margin-top:16px}
   .ct-lista-voci{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:8px;align-items:start}
   .ct-lista-voci .ct-voce{margin-bottom:0}
@@ -859,7 +886,7 @@ div.set-row{cursor:default}
       <button class="top-sync" id="topSync" style="display:none" onclick="aggiornaDati()" aria-label="Aggiorna dati" title="Aggiorna dati"><svg class="ic"><use href="#i-refresh"/></svg><i></i></button>
       <button class="top-sync" id="topFull" style="display:none" onclick="tuttoSchermo()" aria-label="Tutto schermo" title="Tutto schermo"><svg class="ic"><use href="#i-maximize"/></svg></button>
       <button class="top-sync top-set" id="topSet" onclick="apri('impostazioni')" aria-label="Impostazioni" title="Impostazioni"><svg class="ic"><use href="#i-settings"/></svg><span>Impostazioni</span></button>
-      <div class="firma" onclick="tapVersione()">v2.5.1</div>
+      <div class="firma" onclick="tapVersione()">v2.6.0</div>
     </div>
   </header>
 
@@ -892,6 +919,9 @@ div.set-row{cursor:default}
               <span><span class="t">Controlli</span><span class="s">Clima e periodici con check list</span></span>
             </button>
           </div>
+
+          <h2 class="hm-sez">Guasti di oggi<span class="hm-n" id="homeOggiN"></span></h2>
+          <div class="hm-oggi" id="homeOggi"></div>
 
           <button class="h-cloud" id="homeCloud" style="display:none" onclick="homeCloudTocca()"><svg class="ic"><use href="#i-cloud"/></svg><span id="homeCloudTxt"></span></button>
         </div>
@@ -939,11 +969,6 @@ div.set-row{cursor:default}
         <button class="set-row" onclick="apriChecklist()">
           <span class="bubble b-amber"><svg class="ic"><use href="#i-clipboard"/></svg></span>
           <span class="set-main"><span class="t" style="display:block">Check list controlli</span><span class="s" id="setChecklistSub">—</span></span>
-          <svg class="ic"><use href="#i-chevron"/></svg>
-        </button>
-        <button class="set-row" onclick="apriDash()">
-          <span class="bubble b-purple"><svg class="ic"><use href="#i-link"/></svg></span>
-          <span class="set-main"><span class="t" style="display:block">Dashboard rotabili</span><span class="s" id="setDashSub">—</span></span>
           <svg class="ic"><use href="#i-chevron"/></svg>
         </button>
       </div>
@@ -1004,7 +1029,7 @@ div.set-row{cursor:default}
       <div class="set-box">
         <button class="set-row" onclick="cercaAggiornamenti()">
           <span class="bubble b-purple"><svg class="ic"><use href="#i-refresh"/></svg></span>
-          <span class="set-main"><span class="t" style="display:block">Cerca aggiornamenti</span><span class="s">Versione installata 2.5.1</span></span>
+          <span class="set-main"><span class="t" style="display:block">Cerca aggiornamenti</span><span class="s">Versione installata 2.6.0</span></span>
           <svg class="ic"><use href="#i-chevron"/></svg>
         </button>
         <button class="set-row danger" onclick="svuotaDatiLocali()">
@@ -1025,7 +1050,7 @@ div.set-row{cursor:default}
         </div>
       </div>
 
-      <div class="set-info" onclick="tapVersione()">Guasti Treni Pro v2.5.1</div>
+      <div class="set-info" onclick="tapVersione()">Guasti Treni Pro v2.6.0</div>
     </section>
 
     <!-- ── PAGINA: CONTROLLI TRENI ── -->
@@ -1700,28 +1725,6 @@ div.set-row{cursor:default}
   </div>
 </div>
 
-<!-- ── SHEET DASHBOARD ROTABILI (Impostazioni) ── -->
-<div class="overlay" id="dashOverlay">
-  <div class="sheet">
-    <div class="sheet-handle"></div>
-    <h2>Dashboard rotabili</h2>
-    <div class="sec-sub" style="margin-bottom:16px">L'app legge i dati della dashboard (tabelle, scadenze dei controlli, assegnazioni) per mostrarti i treni da controllare. Non li modifica mai.</div>
-    <div class="dash-stato" id="dashStato"></div>
-    <button class="btn-primary" id="dashBtnCollega" onclick="dashCollega()"><svg class="ic"><use href="#i-link"/></svg>Collega il file dashboard-dati.json</button>
-    <button class="btn-secondary" onclick="document.getElementById('dashFileIn').click()"><svg class="ic"><use href="#i-upload"/></svg>Carica un file della dashboard</button>
-    <input type="file" id="dashFileIn" accept=".json,application/json" hidden onchange="dashCaricaFile(this)">
-    <div class="cloud-note" id="dashNota" style="margin-top:16px"></div>
-    <div class="field">
-      <label for="dashIo">Chi sei nella dashboard</label>
-      <select id="dashIo" onchange="setPref('ctIo', this.value); renderDashSet(); if(paginaCorrente==='controlli') renderControlli()"></select>
-    </div>
-    <button class="link-btn danger" id="dashBtnScollega" onclick="dashScollega()"><svg class="ic"><use href="#i-trash"/></svg>Togli i dati della dashboard</button>
-    <div class="sheet-btns">
-      <button class="btn-cancel" onclick="document.getElementById('dashOverlay').classList.remove('open')"><svg class="ic"><use href="#i-x"/></svg>Chiudi</button>
-    </div>
-  </div>
-</div>
-
 <!-- ── SHEET NOTA DEL TURNO ── -->
 <div class="overlay" id="tuNoteOverlay" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="sheet">
@@ -1797,7 +1800,7 @@ div.set-row{cursor:default}
    Archivio usato dal resto dell'app (ref().on / set / push / remove):
    i dati restano sul dispositivo
    e si sincronizzano con un file .json in una cartella del cloud. */
-const APP_VERSIONE = '2.5.1';
+const APP_VERSIONE = '2.6.0';
 const VERSIONE_PC = false;
 const QUI = VERSIONE_PC ? 'questo PC' : 'questo telefono';
 const LOCALE_KEY = 'guastiMetro.locale.dati';
@@ -2683,8 +2686,8 @@ function renderElenco(){
 
 /* ── Elenchi divisi per giorno: ogni giorno è un menu a discesa ──
    Si apre da solo il giorno più recente; con una ricerca o dei filtri si aprono tutti. */
-const giorniAperti = {g: new Set(), s: new Set()};
-const giorniChiusi = {g: new Set(), s: new Set()};
+const giorniAperti = {g: new Set(), s: new Set(), c: new Set()};
+const giorniChiusi = {g: new Set(), s: new Set(), c: new Set()};
 function etichettaGiorno(iso){
   if(!iso) return 'Senza data';
   const ieri = new Date(); ieri.setDate(ieri.getDate()-1);
@@ -2705,7 +2708,7 @@ function htmlPerGiorni(tipo, entries, card, tuttiAperti){
     const aperto = tuttiAperti || giorniAperti[tipo].has(giorno) || (primo && !giorniChiusi[tipo].has(giorno));
     primo = false;
     const nonRip = tipo==='g' ? lista.filter(([id,g])=> g.riparato!=='si').length : 0;
-    const quanti = lista.length + ' ' + (tipo==='g' ? (lista.length===1 ? 'guasto' : 'guasti') : (lista.length===1 ? 'segnalazione' : 'segnalazioni'));
+    const quanti = lista.length + ' ' + (tipo==='g' ? (lista.length===1 ? 'guasto' : 'guasti') : tipo==='c' ? (lista.length===1 ? 'controllo' : 'controlli') : (lista.length===1 ? 'segnalazione' : 'segnalazioni'));
     h += `<details class="giorno"${aperto ? ' open' : ''} data-giorno="${giorno}" data-tipo="${tipo}">
       <summary onclick="ricordaGiorno(this.parentElement)">${ic('chevron','ic-sm freccia')}<span class="gt">${escapeHtml(etichettaGiorno(giorno))}</span><span class="conta">${quanti}${nonRip ? ` · <b>${nonRip} non ${nonRip===1 ? 'riparato' : 'riparati'}</b>` : ''}</span></summary>
       <div class="giorno-lista">${lista.map(card).join('')}</div>
@@ -3515,7 +3518,6 @@ function mostraPagina(name, opts){
   if(name==='controlli'){
     if(paginaCorrente!=='controlli' && ct.vista==='lista') ct.linea = null;
     renderControlli();
-    if(dashFile) dashLeggi(false);   // dati della dashboard aggiornati all'ultimo salvataggio
   }
   if(!home && !opts.noHistory){
     if(paginaCorrente==='home') history.pushState({p:name}, '');
@@ -3563,6 +3565,13 @@ function renderHome(){
   const ng = guasti.length, ns = Object.keys(allSegnalazioni).length;
   const nOggi = guasti.filter(g=>g.data===oggi).length;
   const nOggiSeg = Object.values(allSegnalazioni).filter(g=>g.data===oggi).length;
+  /* guasti registrati oggi, come card, i più recenti per primi */
+  const diOggi = Object.entries(allGuasti).filter(([,g])=> g.data===oggi)
+    .sort((a,b)=> (b[1].ora || '').localeCompare(a[1].ora || '') || (b[1].creato || 0) - (a[1].creato || 0));
+  document.getElementById('homeOggiN').textContent = diOggi.length ? diOggi.length : '';
+  document.getElementById('homeOggi').innerHTML = diOggi.length
+    ? diOggi.map(([id,g])=> htmlCardGuasto(id, g, `openDetail('guasto','${id}')`)).join('')
+    : `<div class="hm-vuoto">${ic('check-circle','')}Nessun guasto registrato oggi</div>`;
   const oggiTot = nOggi + nOggiSeg;
   document.getElementById('homeElenchiSub').textContent = (ng===1 ? '1 guasto' : ng + ' guasti') + ' · ' + (ns===1 ? '1 segnalazione' : ns + ' segnalazioni') + (oggiTot ? ' · ' + oggiTot + ' oggi' : '');
 }
@@ -4640,18 +4649,18 @@ function tuVistaFoglio(L, nomeL){
    Le casse sono le vetture del materiale, dalla lista materiali.
    Controlli e check list stanno nel database dell'app: si salvano nel file OneDrive come guasti e segnalazioni.
    "Non conforme" apre da sola una segnalazione già compilata.
-   La dashboard rotabili si legge soltanto: il file dashboard-dati.json della sua cartella
-   oppure il file che esporta per il telefono. */
+   L'elenco mostra tutti i materiali della linea (con ricerca) e i controlli eseguiti divisi per giorno. */
 const CT_CLIMA_DEF = 'Funzionamento clima';
 const CT_PER_DEF = ['Impianto porte','Comparto passeggeri','Cabina di guida','Parti esterne vettura','Piani alle ruote','Rumore barre accoppiamento'];
 const CT_LINEE = ['M1','M2','M3','M4','M5'];
 const CT_ESITI = { ok:['Conforme','check'], nc:['Non conforme','x'], nv:['Non controllato','minus'] };
-const DASH_KEY = 'guastiMetro.dashRotabili';
+
 let CHECKLIST = { clima:CT_CLIMA_DEF, periodici:CT_PER_DEF.slice() };
 let allControlli = {};
-let DASH = (()=>{ try { return JSON.parse(localStorage.getItem(DASH_KEY) || 'null'); } catch(e){ return null; } })();
-let dashFile = null;
-const ct = { linea:null, vista:'lista', id:null, bozza:null, tipo:'clima', cassa:0, ncKey:null };
+/* la dashboard rotabili non si usa più: tolgo i dati rimasti sui dispositivi */
+try { localStorage.removeItem('guastiMetro.dashRotabili'); } catch(e){}
+
+const ct = { linea:null, vista:'lista', id:null, bozza:null, tipo:'clima', cassa:0, ncKey:null, q:'', sez:'mat' };
 
 function listenControlli(){
   db.ref('controlli').on('value', snap=>{
@@ -4668,7 +4677,7 @@ function listenControlli(){
     if(document.getElementById('checklistOverlay').classList.contains('open')) renderChecklistSet();
     if(paginaCorrente==='impostazioni') renderImpostazioni();
   });
-  dashAvvio();
+  try { idbSet('dashFile', null).catch(()=>{}); } catch(e){}
 }
 
 /* ── dati ── */
@@ -4707,16 +4716,10 @@ function ctApri(id, vista){
 function ctInCima(){ document.querySelector('.scroll-area').scrollTop = 0; }
 function ctLista(){ ct.vista = 'lista'; ct.id = null; ct.bozza = null; renderControlli(); ctInCima(); }
 /* dal promemoria: riprende il controllo di oggi ancora aperto su quel treno, altrimenti ne inizia uno */
-function ctApriTreno(linea, mat, tab){
+function ctApriTreno(linea, mat, tab = ''){
   if(!mat){ showToast('Questo treno non è nella lista materiali: aggiungilo in Impostazioni › Materiali'); return; }
   const aperto = Object.entries(allControlli).find(([,c])=> c.linea===linea && c.materiale===mat && !c.chiuso && c.data===oggiISO());
   if(aperto) ctApri(aperto[0], 'scheda'); else ctNuovo(linea, mat, tab);
-}
-function ctNuovoDaSel(){
-  const mat = document.getElementById('ctMatSel').value;
-  if(!mat){ showToast('Scegli il materiale'); return; }
-  const r = dashTreni(ct.linea).find(x=> x.mat===mat);
-  ctApriTreno(ct.linea, mat, r ? r.t : '');
 }
 
 /* ── esiti ── */
@@ -4816,52 +4819,56 @@ function renderControlli(){
 function ctLinea(l){ ct.linea = l; renderControlli(); }
 function ctTipo(t){ ct.tipo = t; renderControlli(); }
 function ctCassa(c){ ct.cassa = c; renderControlli(); }
-function ctHtmlTreno(r, mio){
-  const fatto = r.mat && Object.values(allControlli).some(c=> c.linea===r.linea && c.materiale===r.mat && c.chiuso && c.data===oggiISO());
-  const g = r.giorni;
-  const quando = g===null ? '—' : g<0 ? 'scaduto' : g===0 ? 'oggi' : g===1 ? 'domani' : 'tra ' + g + ' giorni';
-  const n = r.mat ? ctVetture(r.linea, r.mat).length : 0;
-  return `<button class="ct-treno s-${r.stato}${mio ? ' mio' : ''}" onclick="ctApriTreno('${r.linea}', ${r.mat ? `'${r.mat}'` : 'null'}, '${escapeHtml(r.t)}')">
-    <span class="mat"><b>${escapeHtml(r.mat || r.num)}</b><span>${n ? n + (n===1 ? ' cassa' : ' casse') : 'non in lista'}</span></span>
-    <span class="info"><span class="ct-tab${r.t ? '' : ' no'}">${r.t ? ic('train','ic-sm') + 'Tab. ' + escapeHtml(r.t) : 'nessuna tabella'}</span>${fatto ? `<span class="ct-fatto">${ic('check','ic-sm')}controllato oggi</span>` : ''}
-      <span>${r.o ? 'in linea ' + escapeHtml(r.o) : r.t ? '' : 'in deposito'}${r.a && !mio ? (r.o ? ' · ' : '') + escapeHtml(r.a) : ''}</span></span>
-    <span class="ct-scad"><b>${quando}</b>${r.s ? (g<0 ? 'il ' : 'scade ') + ctDataBreve(r.s) : ''}</span>
-  </button>`;
-}
+/* elenco: linea, ricerca in alto, tutti i materiali della linea e i controlli eseguiti divisi per giorno */
+const ctTesto0 = (s)=> String(s || '').toLowerCase().replace(/\s+/g, '');
 function ctHtmlLista(){
   const L = ct.linea;
-  let h = '<div class="ct-linee" role="group" aria-label="Linea">' + CT_LINEE.map(l=> `<button class="ct-lin ct-${l}${l===L ? ' on' : ''}" onclick="ctLinea('${l}')">${l}</button>`).join('') + '</div>';
-  /* dashboard */
-  if(DASH){
-    const del = DASH.datiDel ? new Date(DASH.datiDel) : null;
-    const quando = del && !isNaN(del) ? del.toLocaleDateString('it-IT', {day:'2-digit', month:'2-digit'}) + ' alle ' + del.toTimeString().slice(0,5) : '—';
-    h += `<div class="ct-fonte">${ic('link','')}<span>Dashboard rotabili<br><b>dati del ${quando}</b></span>${dashFile ? `<button onclick="dashLeggi(true)">${ic('refresh','ic-sm')}Rileggi</button>` : `<button onclick="apriDash()">${ic('upload','ic-sm')}Aggiorna</button>`}</div>`;
-  } else {
-    h += `<div class="ct-fonte">${ic('link','')}<span>Collega la <b>dashboard rotabili</b> per vedere qui i treni da controllare e la tabella su cui girano.</span><button onclick="apriDash()">Collega</button></div>`;
+  if(!ct.sez) ct.sez = 'mat';
+  return '<div class="ct-linee" role="group" aria-label="Linea">' + CT_LINEE.map(l=> `<button class="ct-lin ct-${l}${l===L ? ' on' : ''}" onclick="ctLinea('${l}')">${l}</button>`).join('') + '</div>'
+    + `<div class="search-bar ct-cerca">${ic('search','')}<input type="search" id="ctQ" placeholder="Cerca materiale o vettura, es. 905" value="${escapeHtml(ct.q || '')}" oninput="ct.q=this.value;ctRidisegnaListe()" autocomplete="off" aria-label="Cerca materiale o vettura"></div>`
+    + `<div id="ctListe">${ctHtmlListe()}</div>`;
+}
+function ctRidisegnaListe(){ const el = document.getElementById('ctListe'); if(el) el.innerHTML = ctHtmlListe(); }
+function ctSez(s){ ct.sez = s; ctRidisegnaListe(); }
+function ctHtmlListe(){
+  const L = ct.linea, q = ctTesto0(ct.q);
+  const mats = MATERIALI[L] || {};
+  const trova = (mat)=> !q || ctTesto0(mat).includes(q) || (mats[mat] || []).some(v=> ctTesto0(v).includes(q));
+  const tutti = Object.entries(allControlli).filter(([,c])=> c.linea===L && trova(c.materiale));
+  const aperti = tutti.filter(([,c])=> !c.chiuso), chiusi = tutti.filter(([,c])=> c.chiuso);
+  const elenco = Object.keys(mats).filter(trova).sort((a,b)=> (+a - +b) || a.localeCompare(b));
+  /* ultimo controllo chiuso e controllo in corso di ogni materiale */
+  const ultimo = {}, inCorso = {};
+  Object.values(allControlli).forEach(c=>{
+    if(c.linea!==L) return;
+    if(!c.chiuso) inCorso[c.materiale] = true;
+    else if(!ultimo[c.materiale] || c.data > ultimo[c.materiale]) ultimo[c.materiale] = c.data;
+  });
+  const tab = (k, nome, n)=> `<button class="ct-tipo${ct.sez===k ? ' on' : ''}" onclick="ctSez('${k}')">${nome}<span class="ct-n">${n}</span></button>`;
+  let h = `<div class="ct-tipi ct-sezioni" role="group" aria-label="Sezione">${tab('mat', 'Materiali', elenco.length)}${tab('fatti', 'Controlli eseguiti', chiusi.length)}</div>`;
+  if(aperti.length){
+    h += `<div class="ct-sez" style="margin-top:0">${ic('clipboard','ic-sm')}In corso<span class="n">${aperti.length}</span></div><div class="ct-aperti">` + aperti.map(([id,c])=>{
+      const manca = ctConta(c,'clima').mancano + ctConta(c,'per').mancano;
+      return `<button class="ct-riga" onclick="ctApri('${id}')"><span class="tx"><b>${escapeHtml(c.materiale)}</b><span>${ctDataBreve(c.data)} alle ${c.ora} · ${manca} ${manca===1 ? 'voce' : 'voci'} da fare</span></span>${ic('chevron','')}</button>`;
+    }).join('') + '</div>';
   }
-  h += '<div class="ct-colonne"><div>';
-  if(DASH){
-    const treni = dashTreni(L);
-    const io = (prefs.ctIo || '').trim().toUpperCase();
-    const miei = io ? treni.filter(r=> (r.a || '').trim().toUpperCase()===io) : [];
-    const scad = treni.filter(r=> !miei.includes(r) && ['rosso','arancione','giallo'].includes(r.stato));
-    if(io) h += `<div class="ct-sez">${ic('user','ic-sm')}Assegnati a te<span class="n">${miei.length}</span></div>` + (miei.length ? miei.map(r=> ctHtmlTreno(r, true)).join('') : '<div class="ct-vuoto">Nessun treno assegnato a te su questa linea.</div>');
-    else h += `<div class="ct-vuoto" style="margin-top:16px">Per vedere i treni assegnati a te, scegli il tuo nome in <button class="link-btn" style="padding:0" onclick="apriDash()">Impostazioni › Dashboard rotabili</button>.</div>`;
-    h += `<div class="ct-sez">${ic('clock','ic-sm')}In scadenza sulla ${L}<span class="n">${scad.length}</span></div>` + (scad.length ? scad.map(r=> ctHtmlTreno(r, false)).join('') : `<div class="ct-vuoto">${treni.length ? 'Nessun controllo in scadenza.' : 'La dashboard non ha treni di questa linea.'}</div>`);
-  }
-  h += `<div class="ct-sez">${ic('plus','ic-sm')}Nuovo controllo</div>
-    <div class="ct-nuovo"><select id="ctMatSel" aria-label="Materiale"><option value="">Materiale…</option>${Object.keys(MATERIALI[L] || {}).map(m=> `<option value="${escapeHtml(m)}">${escapeHtml(m)} · ${escapeHtml((MATERIALI[L][m] || []).join(' '))}</option>`).join('')}</select>
-    <button onclick="ctNuovoDaSel()">${ic('clipboard','ic-sm')}Inizia</button></div>`;
-  h += '</div><div>';
-  const miei = Object.entries(allControlli).filter(([,c])=> c.linea===L).sort((a,b)=> (b[1].aggiornato || 0) - (a[1].aggiornato || 0));
-  const aperti = miei.filter(([,c])=> !c.chiuso), chiusi = miei.filter(([,c])=> c.chiuso).slice(0, 15);
-  const riga = ([id,c])=>{
-    const nc = ctConta(c,'clima').nc + ctConta(c,'per').nc;
-    const manca = ctConta(c,'clima').mancano + ctConta(c,'per').mancano;
-    return `<button class="ct-riga" onclick="ctApri('${id}')"><span class="tx"><b>${escapeHtml(c.materiale)}${c.tabella ? ' · Tab. ' + escapeHtml(c.tabella) : ''}</b><span>${ctDataBreve(c.data)} alle ${c.ora}${c.chiuso ? '' : ' · ' + manca + ' voci da fare'}${nc ? ' · ' + nc + ' non conform' + (nc===1 ? 'e' : 'i') : ''}</span></span>${ic('chevron','')}</button>`;
-  };
-  if(aperti.length) h += `<div class="ct-sez">${ic('clipboard','ic-sm')}In corso<span class="n">${aperti.length}</span></div>` + aperti.map(riga).join('');
-  h += `<div class="ct-sez">${ic('check','ic-sm')}Controlli fatti sulla ${L}<span class="n">${miei.filter(([,c])=> c.chiuso).length}</span></div>` + (chiusi.length ? chiusi.map(riga).join('') : '<div class="ct-vuoto">Nessun controllo ancora.</div>');
+  h += '<div class="ct-due">';
+  /* materiali */
+  h += `<div class="ct-pan${ct.sez==='mat' ? ' on' : ''}"><div class="ct-sez ct-sez-pc">${ic('train','ic-sm')}Materiali della ${L}<span class="n">${elenco.length}</span></div>`;
+  h += elenco.length ? '<div class="ct-mats">' + elenco.map(m=>{
+    const v = mats[m] || [];
+    const stato = inCorso[m] ? `<span class="ct-st corso">${ic('clipboard','ic-sm')}in corso</span>`
+      : ultimo[m] ? `<span class="ct-st${ultimo[m]===oggiISO() ? ' oggi' : ''}">${ic('check','ic-sm')}${ultimo[m]===oggiISO() ? 'controllato oggi' : 'ultimo ' + ctDataBreve(ultimo[m])}</span>`
+      : '<span class="ct-st mai">mai controllato</span>';
+    return `<button class="ct-mat" onclick="ctApriTreno('${L}','${escapeHtml(m)}')"><b>${escapeHtml(m)}</b><span class="vett">${escapeHtml(v.join(' '))}</span>${stato}</button>`;
+  }).join('') + '</div>' : `<div class="ct-vuoto">${q ? 'Nessun materiale trovato.' : 'Nessun materiale per questa linea: aggiungili in Impostazioni › Materiali.'}</div>`;
+  h += '</div>';
+  /* controlli eseguiti, divisi per giorno */
+  h += `<div class="ct-pan${ct.sez==='fatti' ? ' on' : ''}"><div class="ct-sez ct-sez-pc">${ic('check','ic-sm')}Controlli eseguiti sulla ${L}<span class="n">${chiusi.length}</span></div>`;
+  h += chiusi.length ? htmlPerGiorni('c', chiusi, ([id,c])=>{
+    const nc = ctConta(c,'clima').nc + ctConta(c,'per').nc, nv = ctConta(c,'clima').nv + ctConta(c,'per').nv;
+    return `<button class="ct-riga" onclick="ctApri('${id}')"><span class="tx"><b>${escapeHtml(c.materiale)}</b><span>alle ${c.ora} · ${nc ? nc + ' non conform' + (nc===1 ? 'e' : 'i') : 'tutto conforme'}${nv ? ' · ' + nv + ' non controllat' + (nv===1 ? 'o' : 'i') : ''}</span></span>${ic('chevron','')}</button>`;
+  }, !!q) : `<div class="ct-vuoto">${q ? 'Nessun controllo per questa ricerca.' : 'Nessun controllo eseguito su questa linea.'}</div>`;
   return h + '</div></div>';
 }
 function ctHtmlEsiti(rec, key){
@@ -4962,125 +4969,9 @@ function clRipristina(){
   db.ref('checklist_controlli/clima').set(CT_CLIMA_DEF).then(()=> clSalvaPer(CT_PER_DEF.slice())).then(()=> showToast('Voci iniziali ripristinate'));
 }
 
-/* ── dashboard rotabili (solo lettura) ── */
-/* accetta sia dashboard-dati.json (cartella della dashboard) sia il file esportato per il telefono */
-function dashNormalizza(o){
-  if(!o || typeof o!=='object' || !Array.isArray(o.rotabili)) throw new Error('Il file non contiene i dati della dashboard rotabili');
-  const out = { rotabili:[], persone:[], datiDel:'', soglie:{ giallo:6, arancione:1 } };
-  const persone = new Set();
-  if(o.tipo==='dashboard-rotabili-smartphone'){
-    out.datiDel = o.datiDel || o.esportatoIl || '';
-    if(o.soglie) out.soglie = { giallo:+o.soglie.giallo || 6, arancione:+o.soglie.arancione || 1 };
-    o.rotabili.forEach(r=> out.rotabili.push({ m:String(r.m || ''), l:String(r.l || ''), s:r.s || '', t:r.t ? String(r.t) : '', o:r.o || '', a:r.a || '' }));
-  } else if('assegnazioni' in o || 'importatoIl' in o){
-    out.datiDel = o.importatoIl || o.salvatoIl || '';
-    out.soglie = { giallo:+o.sogliaGiallo || 6, arancione:+o.sogliaArancione || 1 };
-    const ass = o.assegnazioni || {};
-    o.rotabili.forEach(r=>{
-      let s = '';
-      const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(r.dataControllo || '');
-      if(m) s = m[3] + '-' + m[2] + '-' + m[1];
-      else if(r.dataScadenzaObj){ const d = new Date(r.dataScadenzaObj); if(!isNaN(d)) s = oggiISO(d); }
-      const v = ass[r.matricola];
-      out.rotabili.push({ m:String(r.matricola || ''), l:String(r.linea || ''), s, t:r.tabella && r.tabella!=='—' ? String(r.tabella) : '', o:r.orario || '', a:(v && v.persona && v.scadenza===s) ? v.persona : '' });
-    });
-    (o.personale || []).forEach(p=>{ const n = typeof p==='string' ? p : p && (p.nome || p.persona); if(n) persone.add(String(n)); });
-  } else throw new Error('Il file non è della dashboard rotabili');
-  out.rotabili.forEach(r=>{ if(r.a) persone.add(r.a); });
-  out.persone = [...persone].sort((a,b)=> a.localeCompare(b, 'it'));
-  return out;
-}
-/* treni della dashboard di una linea, con materiale della lista, giorni alla scadenza e stato di oggi */
-function dashTreni(linea){
-  if(!DASH) return [];
-  const oggi = new Date(oggiISO() + 'T12:00:00');
-  return DASH.rotabili.filter(r=> 'M' + (r.l || r.m.charAt(1))===linea).map(r=>{
-    const num = String(parseInt(r.m.slice(2), 10));
-    const mats = MATERIALI[linea] || {};
-    const mat = mats[num] ? num : (Object.keys(mats).find(k=> (mats[k] || []).includes(num)) || null);
-    const giorni = r.s ? Math.round((new Date(r.s + 'T12:00:00') - oggi) / 86400000) : null;
-    const stato = giorni===null ? '' : giorni<0 ? 'rosso' : giorni<=DASH.soglie.arancione ? 'arancione' : giorni<=DASH.soglie.giallo ? 'giallo' : 'verde';
-    return Object.assign({}, r, { linea, num, mat, giorni, stato });
-  }).sort((a,b)=> (a.s || '9').localeCompare(b.s || '9'));
-}
-function dashImposta(d, nome){
-  d.nomeFile = nome || ''; d.letto = Date.now();
-  DASH = d;
-  try { localStorage.setItem(DASH_KEY, JSON.stringify(d)); } catch(e){}
-  renderDashSet();
-  if(paginaCorrente==='controlli') renderControlli();
-  if(paginaCorrente==='impostazioni') renderImpostazioni();
-}
-async function dashAvvio(){
-  if(!FILE_API) return;
-  try { dashFile = (await idbGet('dashFile')) || null; } catch(e){ dashFile = null; }
-  if(dashFile) dashLeggi(false);
-}
-/* rilegge il file collegato; con "avvisa" (da un tocco) chiede anche il permesso se il telefono l'ha tolto */
-async function dashLeggi(avvisa){
-  if(!dashFile) return false;
-  try {
-    if(await dashFile.queryPermission({mode:'read'}) !== 'granted'){
-      if(!avvisa) return false;
-      if(await dashFile.requestPermission({mode:'read'}) !== 'granted'){ showToast('Senza il permesso il file non si può leggere'); return false; }
-    }
-    const {testo} = await conRiprova(()=> leggiTestoFile(dashFile));
-    dashImposta(dashNormalizza(estraiJSON(testo)), dashFile.name);
-    if(avvisa) showToast('Dati della dashboard aggiornati');
-    return true;
-  } catch(e){ if(avvisa) showToast(testoErrore(e)); return false; }
-}
-async function dashCollega(){
-  try {
-    const [h] = await window.showOpenFilePicker({ types:[{ description:'Dati dashboard rotabili', accept:{'application/json':['.json']} }], multiple:false });
-    const {testo} = await conRiprova(()=> leggiTestoFile(h));
-    const d = dashNormalizza(estraiJSON(testo));
-    dashFile = h;
-    await idbSet('dashFile', h);
-    dashImposta(d, h.name);
-    showToast('Dashboard collegata · ' + d.rotabili.length + ' rotabili');
-  } catch(e){ if(e.name!=='AbortError') showToast(testoErrore(e)); }
-}
-function dashCaricaFile(inp){
-  const f = inp.files[0]; inp.value = '';
-  if(!f) return;
-  f.text().then(t=>{
-    const d = dashNormalizza(estraiJSON(t));
-    dashImposta(d, f.name);
-    showToast('Dati caricati · ' + d.rotabili.length + ' rotabili');
-  }).catch(e=> showToast(e.message || 'File non leggibile'));
-}
-function dashScollega(){
-  if(!confirm('Togliere i dati della dashboard da questo dispositivo? Il file della dashboard non viene toccato.')) return;
-  dashFile = null; DASH = null;
-  idbSet('dashFile', null).catch(()=>{});
-  try { localStorage.removeItem(DASH_KEY); } catch(e){}
-  renderDashSet();
-  if(paginaCorrente==='impostazioni') renderImpostazioni();
-  showToast('Dati della dashboard tolti');
-}
-function apriDash(){ renderDashSet(); document.getElementById('dashOverlay').classList.add('open'); }
-function renderDashSet(){
-  const st = document.getElementById('dashStato'); if(!st) return;
-  if(DASH){
-    const del = DASH.datiDel ? new Date(DASH.datiDel) : null;
-    st.innerHTML = `<b>${DASH.rotabili.length} rotabili</b> · dati della dashboard del ${del && !isNaN(del) ? del.toLocaleString('it-IT', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '—'}<br>${dashFile ? 'File collegato: ' : 'Caricato dal file: '}${escapeHtml(DASH.nomeFile || '—')}`;
-  } else st.innerHTML = 'Nessun dato della dashboard su questo dispositivo.';
-  document.getElementById('dashBtnCollega').style.display = FILE_API ? '' : 'none';
-  document.getElementById('dashNota').innerHTML = FILE_API
-    ? 'Collega una volta il file <b>dashboard-dati.json</b> dalla cartella OneDrive della dashboard: l\'app lo rilegge da sola ogni volta che apri Controlli. In alternativa carica il file che la dashboard esporta per il telefono.'
-    : 'Su questo dispositivo il file non si può collegare: carica il file che la dashboard esporta per il telefono (Impostazioni › Esporta dati per telefono) o il file dashboard-dati.json. Per aggiornare i dati caricalo di nuovo.';
-  const sel = document.getElementById('dashIo');
-  const nomi = (DASH && DASH.persone) || [];
-  const io = prefs.ctIo || '';
-  sel.innerHTML = '<option value="">Non indicato</option>' + nomi.concat(io && !nomi.includes(io) ? [io] : []).map(n=> `<option value="${escapeHtml(n)}"${n===io ? ' selected' : ''}>${escapeHtml(n)}</option>`).join('');
-  sel.disabled = !nomi.length && !io;
-  document.getElementById('dashBtnScollega').style.display = DASH || dashFile ? '' : 'none';
-}
 function ctSubImpostazioni(){
   const n = CHECKLIST.periodici.length;
   document.getElementById('setChecklistSub').textContent = 'Clima e ' + n + (n===1 ? ' voce' : ' voci') + ' dei periodici';
-  document.getElementById('setDashSub').textContent = DASH ? (dashFile ? 'Collegata · ' : 'Caricata · ') + DASH.rotabili.length + ' rotabili' : 'Non collegata';
 }
 
 /* ════════ STATISTICHE ════════ */
@@ -5405,6 +5296,12 @@ function dataDaTesto(testo){
   const t = up(testo).replace(/\s+/g, ' ');
   let m;
   if ((m = /DAL (\d{1,2}) AL (\d{1,2}) ([A-ZÀ-Ù]+) (\d{4})/u.exec(t))) return [iso(m[1], m[3], m[4]), iso(m[2], m[3], m[4])];
+  /* elenco di giorni: "IL 5-7-8-12 DICEMBRE 2026", "IL 6-13 DICEMBRE 2026", "IL 9, 10 E 11 DICEMBRE 2026":
+     l'orario vale solo in quei giorni */
+  if ((m = /\bIL ((?:\d{1,2}\s*(?:-|,|\/|E)\s*)+\d{1,2}) ([A-ZÀ-Ù]+) (\d{4})/u.exec(t))){
+    const giorni = [...new Set(m[1].split(/[^0-9]+/).filter(Boolean).map((g) => iso(g, m[2], m[3])))].filter(Boolean).sort();
+    if (giorni.length > 1) return [giorni[0], giorni[giorni.length - 1], giorni];
+  }
   if ((m = /(\d{1,2}) E (\d{1,2}) ([A-ZÀ-Ù]+) (\d{4})/u.exec(t))) return [iso(m[1], m[3], m[4]), iso(m[2], m[3], m[4])];
   if ((m = /DAL (\d{1,2}) ([A-ZÀ-Ù]+) (\d{4})/u.exec(t))) return [iso(m[1], m[2], m[3]), null];
   if ((m = /\bIL (\d{1,2}) ([A-ZÀ-Ù]+) (\d{4})/u.exec(t))){ const x = iso(m[1], m[2], m[3]); return [x, x]; }
@@ -5583,7 +5480,7 @@ async function converti(buf, nome, opz){
   const tipo = opz.tipo || t2 || (opz.evento ? 'festivo' : null);
   if (!tipo) throw new Error("Non capisco se è feriale, sabato o festivo: scegli il tipo di giorno nelle opzioni del file.");
   const speciale = !!(spec2 || opz.speciale);
-  let [dal, al] = vigore !== null ? dataDaTesto(vigore) : [null, null];
+  let [dal, al, giorni] = vigore !== null ? dataDaTesto(vigore) : [null, null, null];
   if (!dal) [dal, al] = dataDaNomefile(nome);
   if (opz.dal){ const x = dataUtente(opz.dal); if (!x) throw new Error(`Primo giorno non valido: "${opz.dal}". Scrivilo come 29/10/2026.`); dal = x; }
   if (opz.al){ const x = dataUtente(opz.al); if (!x) throw new Error(`Ultimo giorno non valido: "${opz.al}". Scrivilo come 30/10/2026.`); al = x; }
@@ -5592,6 +5489,7 @@ async function converti(buf, nome, opz){
   if (!dal) throw new Error("Data di inizio validità non trovata: scrivila nelle opzioni del file.");
   const vu = up(vigore || '');
   if (!al && vu.includes('IL ') && !vu.includes(' DAL ')) avvisi.push("L'orario sembra temporaneo ma manca la data di fine: scrivila nelle opzioni del file.");
+  if (opz.dal || opz.al) giorni = null;                          /* date scritte a mano: vale il periodo */
 
   const rami = LINEE[linea].map((r) => Object.assign({}, r));
   const indice = {}; rami.forEach((r, i) => { indice[r.col] = i; });
@@ -5602,9 +5500,9 @@ async function converti(buf, nome, opz){
     }
   }));
   if (parita) avvisi.push(`${parita} passaggi con corsa pari/dispari non coerente col binario.`);
-  if (speciale) avvisi.push("questo orario risulta SPECIALE (manifestazione, fiera…): il programma mostra solo gli orari normali e questo non lo usa.");
+  if (speciale && !giorni) avvisi.push("questo orario risulta SPECIALE (manifestazione, fiera…): il programma mostra solo gli orari normali e questo non lo usa.");
   const doc = {
-    formato:1, linea, tipo, speciale, titolo:titolo || '', vigore:vigore || '', dal, al:al || '',
+    formato:1, linea, tipo, speciale, titolo:titolo || '', vigore:vigore || '', dal, al:al || '', giorni:giorni || null,
     etichetta:etichettaDaNome(nome), file_origine:nomeBreve(nome), sha1:await sha1(buf), generato:new Date().toISOString(),
     campi:['sec','bin','treno','corsa','ramo','serv','prov','dest','nota'], rami,
     stazioni:stazioni.map((s) => ({ nome:s.nome, n:s.passaggi.length,
@@ -5678,6 +5576,12 @@ function tipoDaData(iso){
   if (dow === 6) return ['sabato','sabato'];
   return ['feriale','giorno feriale'];
 }
+/* tipo di orario di un giorno per la linea aperta: se un M7 elenca quel giorno (es. sabato speciale il 7 e l'8 dicembre)
+   vale il suo tipo, altrimenti quello del calendario */
+function tipoOggi(iso){
+  const v = ((cat && cat.versioni) || []).find((x) => x.linea === st.linea && Array.isArray(x.giorni) && x.giorni.includes(iso));
+  return v ? [v.tipo, 'indicato nel file M7' + (v.etichetta ? ' ' + v.etichetta : '')] : tipoDaData(iso);
+}
 const FMT = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit',
   hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 function adesso(){
@@ -5693,7 +5597,7 @@ const oraHtml = (sec) => esc(fmtOra(sec)) + (sec%60 >= 30 ? '<sup>½</sup>' : ''
 const oraTxt = (sec) => fmtOra(sec) + (sec%60 >= 30 ? '½' : '');
 /* data di riferimento per scegliere la versione: il prossimo giorno (da oggi) di quel tipo */
 function dataRif(tipo, oggi){
-  for (let i = 0; i < 14; i++){ const d = addDays(oggi, i); if (tipoDaData(d)[0] === tipo) return d; }
+  for (let i = 0; i < 14; i++){ const d = addDays(oggi, i); if (tipoOggi(d)[0] === tipo) return d; }
   return oggi;
 }
 
@@ -5749,7 +5653,7 @@ async function locCarica(){
   locali = new Map();
   (await locTutti()).forEach((r) => { if (r.voce) locali.set(r.file, r.voce); });
 }
-const chiaveV = (v) => [v.linea, v.tipo, v.speciale ? 1 : 0, v.dal].join('|');
+const chiaveV = (v) => [v.linea, v.tipo, v.speciale ? 1 : 0, v.dal, (v.giorni || []).join(',')].join('|');
 /* elenco degli orari caricati */
 function unisciCatalogo(base){
   const out = [];
@@ -5765,7 +5669,11 @@ function unisciCatalogo(base){
 
 /* ---------- catalogo, versioni, dati ---------- */
 function scegliVersione(linea, tipo, data){
-  const c = (cat.versioni||[]).filter((v) => v.linea===linea && v.tipo===tipo && !v.speciale);
+  /* un orario valido solo in certi giorni (fiere, manifestazioni) vince in quei giorni */
+  const aGiorni = (cat.versioni||[]).filter((v) => v.linea===linea && v.tipo===tipo && Array.isArray(v.giorni) && v.giorni.includes(data))
+    .sort((a,b) => (Date.parse(b.generato) || 0) - (Date.parse(a.generato) || 0));
+  if (aGiorni.length) return { v:aGiorni[0] };
+  const c = (cat.versioni||[]).filter((v) => v.linea===linea && v.tipo===tipo && !v.speciale && !Array.isArray(v.giorni));
   if (!c.length) return { v:null };
   const validi = c.filter((v) => v.dal <= data && (!v.al || data <= v.al)).sort((a,b) => a.dal<b.dal?1:-1);
   if (validi.length) return { v:validi[0] };
@@ -5860,8 +5768,8 @@ async function aggiorna(){
   const my = ++token;
   const oggi = adesso().data;
   await pulisciEventi();
-  if (!st.tipoManuale) st.tipo = eventoOggi(st.linea) ? 'evento' : tipoDaData(oggi)[0];
-  if (st.tipo === 'evento' && !eventi.has(st.linea)){ st.tipo = tipoDaData(oggi)[0]; st.tipoManuale = false; }
+  if (!st.tipoManuale) st.tipo = eventoOggi(st.linea) ? 'evento' : tipoOggi(oggi)[0];
+  if (st.tipo === 'evento' && !eventi.has(st.linea)){ st.tipo = tipoOggi(oggi)[0]; st.tipoManuale = false; }
   const sel = st.tipo === 'evento' ? { v:eventi.get(st.linea).voce } : scegliVersione(st.linea, st.tipo, dataRif(st.tipo, oggi));
   if (!sel.v){ cur = { sel, doc:null }; render(); return; }
   try {
@@ -5889,7 +5797,7 @@ function disegnaLinee(){
 }
 function disegnaTipi(){
   $('#m7-tipi').innerHTML = TIPI.map(([k,n]) => `<button data-t="${k}" aria-pressed="${k===st.tipo}">${n}</button>`).join('');
-  const [oggiTipo, motivo] = tipoDaData(adesso().data);
+  const [oggiTipo, motivo] = tipoOggi(adesso().data);
   const h = $('#m7-tipoHint');
   if (st.tipo === 'evento'){
     h.hidden = !eventoOggi(st.linea) ? false : true;
@@ -5958,7 +5866,7 @@ function disegnaAvvisi(){
   $('#m7-avvisi').innerHTML = a.map(([c,t]) => `<div class="avviso ${c}" role="status">${esc(t)}</div>`).join('');
   if (cur.sel && cur.sel.v && !cur.sel.v.evento){
     const v = cur.sel.v;
-    $('#m7-info').textContent = `${st.linea} · ${v.etichetta ? v.etichetta + ' · ' : ''}valido dal ${fmtData(v.dal)}${v.al?' al '+fmtData(v.al):''}`;
+    $('#m7-info').textContent = `${st.linea} · ${v.etichetta ? v.etichetta + ' · ' : ''}` + (v.giorni ? `valido solo il ${giorniTxt(v.giorni)}` : `valido dal ${fmtData(v.dal)}${v.al?' al '+fmtData(v.al):''}`);
   } else $('#m7-info').textContent = '';
 }
 
@@ -6039,7 +5947,7 @@ function righeFiltrate(){
   const num = st.q.split(/[\s,;]+/).filter(Boolean).map((x) => x.replace(/^0+(?=\d)/, ''));       /* "023" vale 23 */
   return s.passaggi.filter((p) => (st.bin==='T' || p[1]===st.bin) && (!num.length || num.includes(String(p[2]))));
 }
-const modo = () => (st.tipo === 'evento' ? eventoOggi(st.linea) : st.tipo === tipoDaData(adesso().data)[0]) ? 'live' : 'altro';
+const modo = () => (st.tipo === 'evento' ? eventoOggi(st.linea) : st.tipo === tipoOggi(adesso().data)[0]) ? 'live' : 'altro';
 
 const precAp = { P:false, D:false }, precDs = { P:null, D:null };
 function renderLista(){
@@ -6259,7 +6167,7 @@ $('#m7-tipi').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.t === 'evento' && !eventi.has(st.linea)){ $('#m7-fileEv').click(); return; }     /* nessun evento: si sceglie il file */
   st.tipo = b.dataset.t;
-  st.tipoManuale = st.tipo === 'evento' ? !eventoOggi(st.linea) : st.tipo !== tipoDaData(adesso().data)[0];
+  st.tipoManuale = st.tipo === 'evento' ? !eventoOggi(st.linea) : st.tipo !== tipoOggi(adesso().data)[0];
   resetPrec(); aggiorna();
 });
 $('#m7-tipoHint').addEventListener('click', (e) => {
@@ -6334,13 +6242,15 @@ function tick(){
 
 /* ---------- orari ---------- */
 const voceDa = (d) => {
-  const v = { linea:d.linea, tipo:d.tipo, speciale:!!d.speciale, dal:d.dal, al:d.al || '', etichetta:d.etichetta || '',
+  const v = { linea:d.linea, tipo:d.tipo, speciale:!!d.speciale, dal:d.dal, al:d.al || '', giorni:Array.isArray(d.giorni) ? d.giorni : null, etichetta:d.etichetta || '',
               titolo:d.titolo || '', origine:d.file_origine || '', generato:d.generato || new Date().toISOString(), sha1:d.sha1 || '' };
   v.file = nomeFile(v);
   v.stazioni = d.stazioni.map((x) => x.nome);
   return v;
 };
-const nomeFile = (v) => `${v.linea}_${v.tipo}${v.speciale ? '_speciale' : ''}_${v.dal}.json`;
+const nomeFile = (v) => `${v.linea}_${v.tipo}${v.speciale ? '_speciale' : ''}_${v.dal}${v.giorni ? '_giorni_' + v.giorni.map((g) => g.slice(8)).join('-') : ''}.json`;
+/* "5, 7, 8 e 12/12/2026" */
+const giorniTxt = (gg) => { const d = gg.map((g) => String(+g.slice(8))); const fine = gg[gg.length - 1]; return (d.length > 1 ? d.slice(0, -1).join(', ') + ' e ' : '') + d[d.length - 1] + '/' + fine.slice(5, 7) + '/' + fine.slice(0, 4); };
 const fData = (d) => d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : '';
 function validaDoc(d){
   if (!d || typeof d !== 'object' || !LINEE.includes(d.linea) || !['feriale','sabato','festivo'].includes(d.tipo)
@@ -6387,7 +6297,7 @@ function disegnaGest(){
   $('#m7-gest').hidden = !e;
   $('#m7-fileLab').textContent = `File M7 della ${l}`;
   /* dopo il caricamento l'elenco dei file resta chiuso: si apre solo se serve modificarli */
-  const righe = vs.map((v) => `<div class="f"><div><b>${esc(labTipo(v.tipo))}</b> dal ${esc(fData(v.dal))}${v.al ? ' al ' + esc(fData(v.al)) : ''}
+  const righe = vs.map((v) => `<div class="f"><div><b>${esc(labTipo(v.tipo))}${v.giorni ? ' · ' + esc(v.etichetta || 'speciale') : ''}</b> ${v.giorni ? 'solo il ' + esc(giorniTxt(v.giorni)) : 'dal ' + esc(fData(v.dal)) + (v.al ? ' al ' + esc(fData(v.al)) : '')}
           <small title="${esc(String(v.origine || ''))}">${esc(String(v.origine || '').replace(/\.xlsx$/i, ''))}</small></div>
           <button data-modifica="${esc(v.file)}">Modifica</button><button data-rimuovi="${esc(v.file)}">Rimuovi</button></div>`).join('');
   $('#m7-imp').innerHTML = (vs.length
@@ -6424,10 +6334,10 @@ async function caricaM7(files){
     try {
       const { doc, avvisi } = await M7conv.converti(await f.arrayBuffer(), f.name, {});
       if (doc.linea !== l) throw new Error(`è un orario della ${doc.linea}: caricalo dalla schermata ${doc.linea}`);
-      if (doc.speciale) throw new Error('è un orario speciale: caricalo con il pulsante «Evento»');
+      if (doc.speciale && !doc.giorni) throw new Error('è un orario speciale senza giorni indicati: caricalo con il pulsante «Evento»');
       validaDoc(doc);
       nuovi.push(doc);
-      righe.push(`<div class="ok">${ic('check-circle')}${esc(f.name.replace(/\.xlsx$/i, ''))}: ${esc(labTipo(doc.tipo))} dal ${esc(fData(doc.dal))}${doc.al ? ' al ' + esc(fData(doc.al)) : ''}</div>` +
+      righe.push(`<div class="ok">${ic('check-circle')}${esc(f.name.replace(/\.xlsx$/i, ''))}: ${esc(labTipo(doc.tipo))} ${doc.giorni ? 'solo il ' + esc(giorniTxt(doc.giorni)) : 'dal ' + esc(fData(doc.dal)) + (doc.al ? ' al ' + esc(fData(doc.al)) : '')}</div>` +
         avvisi.filter((a) => !/^Foglio/.test(a)).slice(0, 3).map((a) => `<div class="ig">Attenzione: ${esc(a)}</div>`).join(''));
     } catch(er){ righe.push(`<div class="er">${ic('x-circle')}${esc(f.name)}: ${esc(er.message || String(er))}</div>`); }
   }
@@ -6455,7 +6365,7 @@ async function sostituisciUno(f, vecchio){
     if (!/\.xlsx$/i.test(f.name)) throw new Error('non è un file .xlsx');
     const { doc } = await M7conv.converti(await f.arrayBuffer(), f.name, {});
     if (doc.linea !== l) throw new Error(`è un orario della ${doc.linea}: caricalo dalla schermata ${doc.linea}`);
-    if (doc.speciale) throw new Error('è un orario speciale: caricalo con il pulsante «Evento»');
+    if (doc.speciale && !doc.giorni) throw new Error('è un orario speciale senza giorni indicati: caricalo con il pulsante «Evento»');
     if (v && doc.tipo !== v.tipo) throw new Error(`è un orario ${labTipo(doc.tipo)}: qui serve un orario ${labTipo(v.tipo)}`);
     validaDoc(doc);
     const voce = voceDa(doc);
