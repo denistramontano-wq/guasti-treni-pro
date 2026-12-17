@@ -274,6 +274,10 @@ div.set-row{cursor:default}
 .ct-ind{width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 .ct-testa b{display:block;font-size:var(--fs-l);font-weight:700}
 .ct-testa span{display:block;font-size:var(--fs-xs);color:var(--text2);margin-top:4px}
+.ct-testa > div{flex:1;min-width:0}
+.ct-ord-btn{min-height:40px;padding:0 16px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:var(--fs-s);font-weight:700;display:flex;align-items:center;gap:8px;cursor:pointer;flex-shrink:0}
+.ct-ord-v{flex:1;min-width:0;font-size:var(--fs-m);font-weight:700}
+.ct-ord-v small{display:block;font-size:var(--fs-xs);font-weight:400;color:var(--text2)}
 .ct-tipi{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:4px;margin-bottom:16px}
 .ct-tipo{min-height:40px;border:none;border-radius:8px;background:none;color:var(--text2);font-size:var(--fs-s);font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
 .ct-tipo.on{background:var(--purple);color:#fff}
@@ -886,7 +890,7 @@ div.set-row{cursor:default}
       <button class="top-sync" id="topSync" style="display:none" onclick="aggiornaDati()" aria-label="Aggiorna dati" title="Aggiorna dati"><svg class="ic"><use href="#i-refresh"/></svg><i></i></button>
       <button class="top-sync" id="topFull" style="display:none" onclick="tuttoSchermo()" aria-label="Tutto schermo" title="Tutto schermo"><svg class="ic"><use href="#i-maximize"/></svg></button>
       <button class="top-sync top-set" id="topSet" onclick="apri('impostazioni')" aria-label="Impostazioni" title="Impostazioni"><svg class="ic"><use href="#i-settings"/></svg><span>Impostazioni</span></button>
-      <div class="firma" onclick="tapVersione()">v2.6.0</div>
+      <div class="firma" onclick="tapVersione()">v2.7.0</div>
     </div>
   </header>
 
@@ -1029,7 +1033,7 @@ div.set-row{cursor:default}
       <div class="set-box">
         <button class="set-row" onclick="cercaAggiornamenti()">
           <span class="bubble b-purple"><svg class="ic"><use href="#i-refresh"/></svg></span>
-          <span class="set-main"><span class="t" style="display:block">Cerca aggiornamenti</span><span class="s">Versione installata 2.6.0</span></span>
+          <span class="set-main"><span class="t" style="display:block">Cerca aggiornamenti</span><span class="s">Versione installata 2.7.0</span></span>
           <svg class="ic"><use href="#i-chevron"/></svg>
         </button>
         <button class="set-row danger" onclick="svuotaDatiLocali()">
@@ -1050,7 +1054,7 @@ div.set-row{cursor:default}
         </div>
       </div>
 
-      <div class="set-info" onclick="tapVersione()">Guasti Treni Pro v2.6.0</div>
+      <div class="set-info" onclick="tapVersione()">Guasti Treni Pro v2.7.0</div>
     </section>
 
     <!-- ── PAGINA: CONTROLLI TRENI ── -->
@@ -1725,6 +1729,21 @@ div.set-row{cursor:default}
   </div>
 </div>
 
+<!-- ── SHEET ORDINE DELLE CASSE (Controlli) ── -->
+<div class="overlay" id="ctOrdOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h2 id="ctOrdTit">Ordine delle casse</h2>
+    <div class="sec-sub" style="margin-bottom:16px">Sposta le vetture con le frecce: la prima in alto è la cassa 1. L'ordine resta salvato per questo materiale e vale anche per i controlli successivi.</div>
+    <div class="cl-box" id="ctOrdLista"></div>
+    <button class="btn-secondary" id="ctOrdAuto" onclick="ctOrdAuto()"><svg class="ic"><use href="#i-refresh"/></svg>Usa l'ordine automatico</button>
+    <div class="sheet-btns">
+      <button class="btn-cancel" onclick="document.getElementById('ctOrdOverlay').classList.remove('open')"><svg class="ic"><use href="#i-x"/></svg>Annulla</button>
+      <button class="btn-primary" onclick="ctOrdSalva()"><svg class="ic"><use href="#i-save"/></svg>Salva l'ordine</button>
+    </div>
+  </div>
+</div>
+
 <!-- ── SHEET NOTA DEL TURNO ── -->
 <div class="overlay" id="tuNoteOverlay" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="sheet">
@@ -1800,7 +1819,7 @@ div.set-row{cursor:default}
    Archivio usato dal resto dell'app (ref().on / set / push / remove):
    i dati restano sul dispositivo
    e si sincronizzano con un file .json in una cartella del cloud. */
-const APP_VERSIONE = '2.6.0';
+const APP_VERSIONE = '2.7.0';
 const VERSIONE_PC = false;
 const QUI = VERSIONE_PC ? 'questo PC' : 'questo telefono';
 const LOCALE_KEY = 'guastiMetro.locale.dati';
@@ -1810,7 +1829,7 @@ const CLOUD_KEY = 'guastiMetro.locale.cloud';
    Ogni registrazione (unità) ha l'ora dell'ultima modifica in _ts e le eliminazioni
    restano in _del: così telefono e PC che scrivono nello stesso file si sommano
    invece di sovrascriversi. */
-function profonditaUnita(k){ return (k==='materiali_extra' || k==='materiali_deleted') ? 3 : 2; }
+function profonditaUnita(k){ return (k==='materiali_extra' || k==='materiali_deleted' || k==='ordine_casse') ? 3 : 2; }
 function stabile(v){
   if(v===null || typeof v!=='object') return JSON.stringify(v);
   if(Array.isArray(v)) return '[' + v.map(stabile).join(',') + ']';
@@ -2009,7 +2028,7 @@ function registraErroreFile(e){
 async function conRiprova(fn){
   for(let i=1; ; i++){
     try { return await fn(); }
-    catch(e){ registraErroreFile(e); if(erroreTransitorio(e) && i<4){ await attesa(700*i); continue; } throw e; }
+    catch(e){ registraErroreFile(e); if(erroreTransitorio(e) && i<6){ await attesa(800*i); continue; } throw e; }
   }
 }
 function testoErrore(e){
@@ -2188,7 +2207,18 @@ function copiaRipristina(){
     const f = inp.files[0];
     if(!f) return;
     try {
-      const o = leggiCopia(await f.text());
+      /* Sul telefono OneDrive può passare il file prima di averlo scaricato tutto:
+         si rilegge qualche volta, aspettando sempre di più, prima di arrendersi */
+      let o = null, testo = '';
+      for(let i=1; ; i++){
+        try { testo = await f.text(); o = leggiCopia(testo); break; }
+        catch(e){
+          if(e.name!=='NotReadableError') throw e;
+          if(i>=5) throw new Error(`Il file arrivato è incompleto (${Math.round(testo.length/1024)} KB su ${Math.round(f.size/1024)} KB). Apri l'app OneDrive, tocca il file così si scarica tutto, poi riprova.`);
+          showToast('OneDrive sta ancora scaricando il file, attendo…');
+          await attesa(1500*i);
+        }
+      }
       const prima = contaDati(db.tutto());
       db.sostituisci(unisci(db.tutto(), o.dati), 'importazione');
       const dopo = contaDati(db.tutto());
@@ -4677,11 +4707,79 @@ function listenControlli(){
     if(document.getElementById('checklistOverlay').classList.contains('open')) renderChecklistSet();
     if(paginaCorrente==='impostazioni') renderImpostazioni();
   });
+  db.ref('ordine_casse').on('value', snap=>{
+    ORDINE_CASSE = snap.val() || {};
+    if(paginaCorrente==='controlli' && ct.vista==='lista') ctRidisegnaListe();
+  });
   try { idbSet('dashFile', null).catch(()=>{}); } catch(e){}
 }
 
 /* ── dati ── */
-const ctVetture = (linea, mat)=> ((MATERIALI[linea] || {})[mat] || []).slice();
+/* casse nell'ordine del treno, dalla cassa 1 all'ultima.
+   6 casse (es. 901): 901 3101 801 802 3102 902
+   3 casse: le due di testa restano come in lista, al centro va la vettura a 4 cifre (es. 160 1150 161).
+   Se sono tutte a 4 cifre (M3 8001) al centro va la più alta (9001). */
+function ctOrdineCasse(v){
+  if(v.length===6){
+    const s = v.slice().sort((a,b)=> (+a - +b) || String(a).localeCompare(String(b)));
+    return [s[2], s[4], s[0], s[1], s[5], s[3]];
+  }
+  if(v.length===3){
+    const cifre = x=> String(x).replace(/\D/g,'').length;
+    const mezzo = v.reduce((m,x)=> (cifre(x) > cifre(m) || (cifre(x)===cifre(m) && +x > +m)) ? x : m);
+    const testa = v.filter(x=> x!==mezzo);
+    return [testa[0], mezzo, testa[1]];
+  }
+  return v.slice();
+}
+/* ordine scelto a mano, per materiale (ordine_casse/<linea>/<materiale>): vale finché contiene le stesse vetture della lista */
+let ORDINE_CASSE = {};
+function ctOrdineManuale(linea, mat){
+  const v = (MATERIALI[linea] || {})[mat] || [];
+  const m = (ORDINE_CASSE[linea] || {})[mat];
+  if(!Array.isArray(m) || m.length!==v.length) return null;
+  const a = m.map(String).slice().sort().join('|'), b = v.map(String).slice().sort().join('|');
+  return a===b ? m.map(String) : null;
+}
+const ctVetture = (linea, mat)=> ctOrdineManuale(linea, mat) || ctOrdineCasse((MATERIALI[linea] || {})[mat] || []);
+
+/* ── ordine delle casse a mano ── */
+let ctOrd = null;   // { linea, mat, lista }
+function ctApriOrdine(){
+  const rec = ctRecord(); if(!rec) return;
+  ctOrd = { linea:rec.linea, mat:rec.materiale, lista:rec.vetture.slice() };
+  document.getElementById('ctOrdTit').textContent = 'Ordine delle casse · ' + rec.materiale;
+  ctOrdDisegna();
+  document.getElementById('ctOrdOverlay').classList.add('open');
+}
+function ctOrdDisegna(){
+  const l = ctOrd.lista;
+  document.getElementById('ctOrdLista').innerHTML = l.map((v,i)=> `<div class="cl-vr"><span class="num">${i+1}</span><span class="ct-ord-v">${escapeHtml(v)}<small>cassa ${i+1}</small></span>
+    <button class="cl-mini" ${i===0 ? 'disabled' : ''} onclick="ctOrdSposta(${i},-1)" aria-label="Sposta su">${ic('up','ic-sm')}</button>
+    <button class="cl-mini" ${i===l.length-1 ? 'disabled' : ''} onclick="ctOrdSposta(${i},1)" aria-label="Sposta giù">${ic('down','ic-sm')}</button></div>`).join('');
+}
+function ctOrdSposta(i, d){ const l = ctOrd.lista, j = i + d; [l[i], l[j]] = [l[j], l[i]]; ctOrdDisegna(); }
+function ctOrdAuto(){ ctOrd.lista = ctOrdineCasse((MATERIALI[ctOrd.linea] || {})[ctOrd.mat] || ctOrd.lista); ctOrdDisegna(); }
+function ctOrdSalva(){
+  const {linea, mat, lista} = ctOrd;
+  const auto = ctOrdineCasse((MATERIALI[linea] || {})[mat] || []);
+  const percorso = 'ordine_casse/' + linea + '/' + mat;
+  // uguale all'automatico: non serve ricordarlo
+  if(lista.join('|')===auto.join('|')) db.ref(percorso).remove(); else db.ref(percorso).set(lista.slice());
+  /* il controllo aperto prende il nuovo ordine: gli esiti seguono la propria vettura */
+  const rec = ctClona();
+  if(rec.linea===linea && rec.materiale===mat && rec.vetture.join('|')!==lista.join('|')){
+    const nuovoIdx = {}; lista.forEach((v,i)=> nuovoIdx[v] = i);
+    const sposta = (o)=>{ const n = {}; Object.entries(o || {}).forEach(([k,val])=>{ const p = k.split('|'); const v = rec.vetture[+p[1]]; if(v===undefined || nuovoIdx[v]===undefined){ n[k] = val; return; } p[1] = nuovoIdx[v]; n[p.join('|')] = val; }); return n; };
+    const vecchia = rec.vetture[ct.cassa];
+    rec.esiti = sposta(rec.esiti); rec.note = sposta(rec.note); rec.segn = sposta(rec.segn);
+    rec.vetture = lista.slice();
+    if(nuovoIdx[vecchia]!==undefined) ct.cassa = nuovoIdx[vecchia];
+    if(ct.id) ctSalva(rec); else { ct.bozza = rec; renderControlli(); }
+  }
+  document.getElementById('ctOrdOverlay').classList.remove('open');
+  showToast('Ordine delle casse salvato per il ' + mat);
+}
 const ctRecord = ()=> ct.id ? allControlli[ct.id] : ct.bozza;
 const ctClona = ()=> JSON.parse(JSON.stringify(ctRecord()));
 const ctDataBreve = (iso)=> iso ? iso.slice(8,10) + '/' + iso.slice(5,7) : '';
@@ -4856,7 +4954,7 @@ function ctHtmlListe(){
   /* materiali */
   h += `<div class="ct-pan${ct.sez==='mat' ? ' on' : ''}"><div class="ct-sez ct-sez-pc">${ic('train','ic-sm')}Materiali della ${L}<span class="n">${elenco.length}</span></div>`;
   h += elenco.length ? '<div class="ct-mats">' + elenco.map(m=>{
-    const v = mats[m] || [];
+    const v = ctVetture(L, m);
     const stato = inCorso[m] ? `<span class="ct-st corso">${ic('clipboard','ic-sm')}in corso</span>`
       : ultimo[m] ? `<span class="ct-st${ultimo[m]===oggiISO() ? ' oggi' : ''}">${ic('check','ic-sm')}${ultimo[m]===oggiISO() ? 'controllato oggi' : 'ultimo ' + ctDataBreve(ultimo[m])}</span>`
       : '<span class="ct-st mai">mai controllato</span>';
@@ -4882,7 +4980,7 @@ function ctHtmlEsiti(rec, key){
 function ctHtmlScheda(){
   const rec = ctRecord(), n = rec.vetture.length;
   let h = `<div class="ct-testa"><button class="ct-ind" onclick="ctLista()" aria-label="Torna all'elenco">${ic('back','')}</button>
-    <div><b>Controllo ${escapeHtml(rec.materiale)}</b><span>${rec.linea}${rec.tabella ? ' · Tab. ' + escapeHtml(rec.tabella) : ''} · ${ctDataBreve(rec.data)} · ${escapeHtml(rec.vetture.join(' '))}</span></div></div>
+    <div><b>Controllo ${escapeHtml(rec.materiale)}</b><span>${rec.linea}${rec.tabella ? ' · Tab. ' + escapeHtml(rec.tabella) : ''} · ${ctDataBreve(rec.data)} · ${escapeHtml(rec.vetture.join(' '))}</span></div>${n>1 ? `<button class="ct-ord-btn" onclick="ctApriOrdine()">${ic('repeat','ic-sm')}Ordina casse</button>` : ''}</div>
     <div class="ct-tipi" role="group" aria-label="Tipo di controllo">
       <button class="ct-tipo${ct.tipo==='clima' ? ' on' : ''}" onclick="ctTipo('clima')">${ic('snow','ic-sm')}Clima</button>
       <button class="ct-tipo${ct.tipo==='per' ? ' on' : ''}" onclick="ctTipo('per')">${ic('clipboard','ic-sm')}Controlli periodici</button></div>`;
